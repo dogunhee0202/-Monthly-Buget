@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>월별 가계부 · 2인 자금 흐름 대시보드</title>
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <!-- 상단 헤더 -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 5l3.5 14L12 8l4.5 11L20 5"/>
+            <line x1="3" y1="11" x2="21" y2="11"/>
+            <line x1="4" y1="15" x2="20" y2="15"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">월별 가계부</div>
+          <div class="brand-sub">2인 월별 자금 흐름 · 저축 · 투자 대시보드</div>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div class="period-picker" aria-label="연도 및 월 선택">
+          <button type="button" class="period-nav-btn" id="btnPrevMonth" title="이전 달" aria-label="이전 달">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <select id="selectYear" class="period-select" aria-label="연도 선택"></select>
+          <select id="selectMonth" class="period-select" aria-label="월 선택"></select>
+          <button type="button" class="period-nav-btn" id="btnNextMonth" title="다음 달" aria-label="다음 달">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+          <button type="button" class="btn-today" id="btnToday">이번 달</button>
+        </div>
+        <div class="save-status" id="saveStatus">
+          <span class="save-dot"></span>
+          <span id="saveStatusText">자동 저장됨</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 서브 헤더: 네비게이션 탭 및 월 빠른 선택 스트립 -->
+  <div class="sub-header">
+    <div class="sub-header-inner">
+      <nav class="nav-tabs" role="tablist" aria-label="대시보드 메뉴">
+        <button type="button" class="nav-tab active" data-tab="dashboard" role="tab" aria-selected="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+          월별 대시보드
+        </button>
+        <button type="button" class="nav-tab" data-tab="trends" role="tab" aria-selected="false">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          월별 추이
+        </button>
+        <button type="button" class="nav-tab" data-tab="annual" role="tab" aria-selected="false">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          연간 요약
+        </button>
+        <button type="button" class="nav-tab" data-tab="settings" role="tab" aria-selected="false">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          설정 · 백업
+        </button>
+      </nav>
+      <div class="month-strip" id="monthStrip" aria-label="월 빠른 선택"></div>
+    </div>
+  </div>
+
+  <!-- 메인 콘텐츠 -->
+  <main class="main-container">
+    <!-- 탭 1: 월별 대시보드 및 입력 -->
+    <section id="tab-dashboard" class="tab-panel active">
+      <div class="welcome-banner hidden" id="welcomeBanner">
+        <div class="welcome-text">
+          <strong>처음 사용하시나요?</strong> 아래에서 바로 이번 달 월급과 생활비를 입력하거나, 예시 데이터를 불러와 차트와 연간 요약을 먼저 확인해 볼 수 있습니다.
+        </div>
+        <button type="button" class="btn btn-blue btn-sm" id="btnBannerSample">예시 데이터 체험하기</button>
+      </div>
+
+      <div class="section-top-bar">
+        <div class="section-title-group">
+          <h2 id="dashHeading">2026년 12월 재무 현황</h2>
+          <p>두 사람의 월급, 생활비, 저축·투자 금액을 입력하면 모든 항목이 실시간으로 계산되고 자동 저장됩니다.</p>
+        </div>
+        <div class="action-group">
+          <button type="button" class="btn" id="btnCopyPrevMonth" title="이전 달의 데이터를 현재 월로 복사합니다">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            전월 불러오기
+          </button>
+          <button type="button" class="btn btn-danger-ghost" id="btnDeleteMonth" title="현재 선택된 월의 데이터를 삭제합니다">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+            이 달 데이터 삭제
+          </button>
+        </div>
+      </div>
+
+      <!-- 상단 5개 KPI 요약 카드 -->
+      <div class="kpi-grid-5">
+        <div class="kpi-card accent-navy">
+          <div class="kpi-header">
+            <span class="kpi-label">이번 달 총수입</span>
+            <span class="kpi-badge">합계</span>
+          </div>
+          <div class="kpi-value num" id="kpiTotalIncome">0원</div>
+          <div class="kpi-sub">
+            <span id="kpiIncomeSub">잔여 금액 0원</span>
+          </div>
+        </div>
+
+        <div class="kpi-card accent-slate">
+          <div class="kpi-header">
+            <span class="kpi-label">이번 달 총생활비</span>
+            <span class="kpi-badge" id="kpiLivingRatio">0.0%</span>
+          </div>
+          <div class="kpi-value num" id="kpiTotalLiving">0원</div>
+          <div class="kpi-sub">
+            <span>총수입 대비 생활비 비중</span>
+          </div>
+        </div>
+
+        <div class="kpi-card accent-green">
+          <div class="kpi-header">
+            <span class="kpi-label">이번 달 총저축</span>
+            <span class="kpi-badge green" id="kpiSavingsRatio">0.0%</span>
+          </div>
+          <div class="kpi-value num" id="kpiTotalSavings">0원</div>
+          <div class="kpi-sub">
+            <span id="kpiSavingsSub">저축+투자 합계 0원</span>
+          </div>
+        </div>
+
+        <div class="kpi-card accent-blue">
+          <div class="kpi-header">
+            <span class="kpi-label">이번 달 총투자</span>
+            <span class="kpi-badge blue" id="kpiInvestRatio">0.0%</span>
+          </div>
+          <div class="kpi-value num" id="kpiTotalInvestment">0원</div>
+          <div class="kpi-sub">
+            <span id="kpiSaveInvestRate">저축·투자율 0.0%</span>
+          </div>
+        </div>
+
+        <div class="kpi-card accent-amber" id="kpiUnallocatedCard">
+          <div class="kpi-header">
+            <span class="kpi-label">이번 달 미배분 금액</span>
+            <span class="kpi-badge amber" id="kpiUnallocatedBadge">대기</span>
+          </div>
+          <div class="kpi-value num" id="kpiTotalUnallocated">0원</div>
+          <div class="kpi-sub">
+            <span id="kpiUnallocatedSub">잔여 금액 - 저축 - 투자</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 합산 자금 배분 현황 막대 -->
+      <div class="flow-card">
+        <div class="flow-header">
+          <div class="flow-title">
+            <span>이번 달 합산 자금 배분 현황</span>
+          </div>
+          <div class="flow-metrics">
+            <span>총 잔여 금액 <strong class="num" id="flowTotalRemaining">0원</strong></span>
+            <span>저축+투자 합계 <strong class="num text-blue" id="flowTotalSaveInvest">0원</strong></span>
+            <span>저축·투자율 <strong class="num text-green" id="flowSaveInvestRate">0.0%</strong></span>
+          </div>
+        </div>
+        <div class="alloc-bar-track" id="combinedAllocBar" role="img" aria-label="월별 자금 배분 비율 막대">
+          <div class="alloc-seg seg-living" id="barSegLiving" style="width: 0%"></div>
+          <div class="alloc-seg seg-savings" id="barSegSavings" style="width: 0%"></div>
+          <div class="alloc-seg seg-investment" id="barSegInvestment" style="width: 0%"></div>
+          <div class="alloc-seg seg-unallocated" id="barSegUnallocated" style="width: 0%"></div>
+          <div class="alloc-seg seg-over" id="barSegOver" style="width: 0%"></div>
+        </div>
+        <div class="alloc-legend">
+          <span class="legend-item"><span class="legend-dot" style="background:#64748b"></span>생활비 <strong class="num" id="legLivingPct">0%</strong></span>
+          <span class="legend-item"><span class="legend-dot" style="background:#10b981"></span>저축 <strong class="num" id="legSavingsPct">0%</strong></span>
+          <span class="legend-item"><span class="legend-dot" style="background:#2563eb"></span>투자 <strong class="num" id="legInvestPct">0%</strong></span>
+          <span class="legend-item"><span class="legend-dot" style="background:#f59e0b"></span>미배분 <strong class="num" id="legUnallocPct">0%</strong></span>
+        </div>
+      </div>
+
+      <!-- 사용자 A / B 병렬 입력 및 실시간 상태 카드 -->
+      <div class="users-grid">
+        <!-- 사용자 A 카드 -->
+        <div class="user-card" data-user="A">
+          <div class="user-card-header">
+            <div class="user-identity">
+              <div class="user-avatar avatar-a" id="avatarA">A</div>
+              <div>
+                <div class="user-name" id="displayNameA">사용자 A</div>
+                <div class="user-role">월별 수입 · 생활비 · 저축 · 투자 입력</div>
+              </div>
+            </div>
+            <div class="user-rate-pill num" id="ratePillA">저축·투자율 0.0%</div>
+          </div>
+          <div class="user-card-body">
+            <div class="input-group-section">
+              <div class="group-caption">
+                <span>1. 월 수입 및 생활비</span>
+                <span>생활비는 월 총액만 입력</span>
+              </div>
+              <div class="input-row-2">
+                <div class="field">
+                  <label for="inputAIncome">월급</label>
+                  <div class="money-input-wrap">
+                    <input type="text" inputmode="numeric" autocomplete="off" id="inputAIncome" class="money-input num" data-user="A" data-field="income" placeholder="0" />
+                    <span class="money-unit">원</span>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="inputALiving">생활비</label>
+                  <div class="money-input-wrap">
+                    <input type="text" inputmode="numeric" autocomplete="off" id="inputALiving" class="money-input num" data-user="A" data-field="living" placeholder="0" />
+                    <span class="money-unit">원</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="living-breakdown-strip hidden" id="livingBreakdownA">
+              <div class="living-breakdown-items" id="livingBreakdownTextA"></div>
+            </div>
+
+            <div class="remaining-strip" id="remainingStripA">
+              <div class="remaining-label">
+                잔여 금액
+                <small>월급 - 생활비</small>
+              </div>
+              <div class="remaining-value num" id="valARemaining">0원</div>
+            </div>
+
+            <div class="input-group-section">
+              <div class="group-caption">
+                <span>2. 잔여 금액 배분 (저축 · 투자)</span>
+                <span class="num" id="captionASaveInvest">합계 0원</span>
+              </div>
+              <div class="input-row-2">
+                <div class="field">
+                  <label for="inputASavings">저축 금액</label>
+                  <div class="money-input-wrap">
+                    <input type="text" inputmode="numeric" autocomplete="off" id="inputASavings" class="money-input num" data-user="A" data-field="savings" placeholder="0" />
+                    <span class="money-unit">원</span>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="inputAInvestment">투자 금액</label>
+                  <div class="money-input-wrap">
+                    <input type="text" inputmode="numeric" autocomplete="off" id="inputAInvestment" class="money-input num" data-user="A" data-field="investment" placeholder="0" />
+                    <span class="money-unit">원</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="user-summary-box status-empty" id="summaryBoxA">
+              <div class="summary-row">
+                <span>저축 + 투자 합계</span>
+                <strong class="num" id="valASaveInvest">0원</strong>
+              </div>
+              <div class="summary-row highlight">
+                <span>미배분 금액</span>
+                <strong class="num" id="valAUnallocated">0원</strong>
+              </div>
+              <div class="status-message">
+                <span id="msgAStatus">금액을 입력하면 배분 상태가 표시됩니다.</span>
+                <div class="quick-alloc-btns" id="quickAllocA" style="display:none;">
+                  <button type="button" class="btn-quick" data-quick-user="A" data-quick-target="savings">+ 저축</button>
+                  <button type="button" class="btn-quick" data-quick-user="A" data-quick-target="investment">+ 투자</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="user-mini-bar">
+              <div class="alloc-bar-track" style="height:8px;">
+                <div class="alloc-seg seg-living" id="barALiving" style="width:0%"></div>
+                <div class="alloc-seg seg-savings" id="barASavings" style="width:0%"></div>
+                <div class="alloc-seg seg-investment" id="barAInvestment" style="width:0%"></div>
+                <div class="alloc-seg seg-unallocated" id="barAUnallocated" style="width:0%"></div>
+                <div class="alloc-seg seg-over" id="barAOver" style="width:0%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 사용자 B 카드 -->
+        <div class="user-card" data-user="B">
+          <div class="user-card-header">
+            <div class="user-identity">
+              <div class="user-avatar avatar-b" id="avatarB">B</div>
+              <div>
+                <div class="user-name" id="displayNameB">사용자 B</div>
+                <div class="user-role">월별 수입 · 생활비 · 저축 · 투자 입력</div>
+              </div>
+            </div>
+            <div class="user-rate-pill num" id="ratePillB">저축·투자율 0.0%</div>
+          </div>
+          <div class="user-card-body">
+            <div class="input-group-section">
+              <div class="group-caption">
+                <span>1. 월 수입 및 생활비</span>
+                <span>생활비는 월 총액만 입력</span>
+              </div>
+              <div class="input-row-2">
+                <div class="field">
+                  <label for="inputBIncome">월급</label>
+                  <div class="money-input-wrap">
+                    <input type="text" inputmode="numeric" autocomplete="off" id="inputBIncome" class="money-input num" data-user="B" data-field="income" placeholder="0" />
+                    <span class="money-unit">원</span>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="inputBLiving">생활비</label>
+                  <div class="money-input-wrap">
+                    <input type="text" inputmode="numeric" autocomplete="off" id="inputBLiving" class="money-input num" data-user="B" data-field="living" placeholder="0" />
+                    <span class="money-unit">원</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="living-breakdown-strip hidden" id="livingBreakdownB">
+              <div class="living-breakdown-items" id="livingBreakdownTextB"></div>
+            </div>
+
+            <div class="remaining-strip" id="remainingStripB">
+              <div class="remaining-label">
+                잔여 금액
+                <small>월급 - 생활비</small>
+              </div>
+              <div class="remaining-value num" id="valBRemaining">0원</div>
+            </div>
+
+            <div class="input-group-section">
+              <div class="group-caption">
+                <span>2. 잔여 금액 배분 (저축 · 투자)</span>
+                <span class="num" id="captionBSaveInvest">합계 0원</span>
+              </div>
+              <div class="input-row-2">
+                <div class="field">
+                  <label for="inputBSavings">저축 금액</label>
+                  <div class="money-input-wrap">
+                    <input type="text" inputmode="numeric" autocomplete="off" id="inputBSavings" class="money-input num" data-user="B" data-field="savings" placeholder="0" />
+                    <span class="money-unit">원</span>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="inputBInvestment">투자 금액</label>
+                  <div class="money-input-wrap">
+                    <input type="text" inputmode="numeric" autocomplete="off" id="inputBInvestment" class="money-input num" data-user="B" data-field="investment" placeholder="0" />
+                    <span class="money-unit">원</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="user-summary-box status-empty" id="summaryBoxB">
+              <div class="summary-row">
+                <span>저축 + 투자 합계</span>
+                <strong class="num" id="valBSaveInvest">0원</strong>
+              </div>
+              <div class="summary-row highlight">
+                <span>미배분 금액</span>
+                <strong class="num" id="valBUnallocated">0원</strong>
+              </div>
+              <div class="status-message">
+                <span id="msgBStatus">금액을 입력하면 배분 상태가 표시됩니다.</span>
+                <div class="quick-alloc-btns" id="quickAllocB" style="display:none;">
+                  <button type="button" class="btn-quick" data-quick-user="B" data-quick-target="savings">+ 저축</button>
+                  <button type="button" class="btn-quick" data-quick-user="B" data-quick-target="investment">+ 투자</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="user-mini-bar">
+              <div class="alloc-bar-track" style="height:8px;">
+                <div class="alloc-seg seg-living" id="barBLiving" style="width:0%"></div>
+                <div class="alloc-seg seg-savings" id="barBSavings" style="width:0%"></div>
+                <div class="alloc-seg seg-investment" id="barBInvestment" style="width:0%"></div>
+                <div class="alloc-seg seg-unallocated" id="barBUnallocated" style="width:0%"></div>
+                <div class="alloc-seg seg-over" id="barBOver" style="width:0%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 주요 지출 내역 관리 카드 -->
+      <div class="card major-card" id="majorExpensesCard">
+        <div class="card-header">
+          <div>
+            <div class="card-title">주요 지출 내역</div>
+            <div class="card-subtitle">월별 생활비 총액에 포함된 큰 지출(여행·경조사·관리비 등)을 별도로 기록합니다. 등록해도 생활비 총액은 증가하지 않습니다.</div>
+          </div>
+          <button type="button" class="btn btn-primary" id="btnAddMajorExpense">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            주요 지출 추가
+          </button>
+        </div>
+        <div class="card-body">
+          <!-- 사용자·기간·카테고리·검색 툴바 -->
+          <div class="major-toolbar">
+            <div class="major-toolbar-left">
+              <div class="segmented" id="majorScopeFilter" role="group" aria-label="주요 지출 사용자 필터">
+                <button type="button" class="seg-btn active" data-scope="total">합산 (A+B)</button>
+                <button type="button" class="seg-btn" data-scope="A" id="majorFilterLabelA">사용자 A</button>
+                <button type="button" class="seg-btn" data-scope="B" id="majorFilterLabelB">사용자 B</button>
+              </div>
+              <div class="segmented" id="majorPeriodFilter" role="group" aria-label="주요 지출 기간 필터">
+                <button type="button" class="seg-btn active" data-period="month" id="majorPeriodMonthBtn">선택한 월</button>
+                <button type="button" class="seg-btn" data-period="all">전체 기간</button>
+              </div>
+            </div>
+            <div class="major-toolbar-right">
+              <select id="majorCategoryFilter" class="filter-select" aria-label="카테고리 필터">
+                <option value="all">전체 카테고리</option>
+                <option value="여행">여행</option>
+                <option value="경조사">경조사</option>
+                <option value="관리비">관리비</option>
+                <option value="의료비">의료비</option>
+                <option value="쇼핑">쇼핑</option>
+                <option value="기타">기타</option>
+              </select>
+              <div class="search-input-wrap">
+                <span class="search-icon" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                </span>
+                <input type="search" id="majorSearchInput" class="search-input" placeholder="카테고리·메모 검색..." autocomplete="off" />
+              </div>
+            </div>
+          </div>
+
+          <!-- 주요 지출 요약 통계 타일 -->
+          <div class="major-summary-grid">
+            <div class="major-stat">
+              <div class="major-stat-label">
+                <span>주요 지출 건수</span>
+                <span class="kpi-badge" id="majorPeriodBadge">선택한 월</span>
+              </div>
+              <div class="major-stat-value num" id="majorStatCount">0건</div>
+              <div class="major-stat-sub" id="majorStatCountSub">필터 조건 기준</div>
+            </div>
+            <div class="major-stat">
+              <div class="major-stat-label">
+                <span>주요 지출 합계</span>
+              </div>
+              <div class="major-stat-value num" id="majorStatTotal">0원</div>
+              <div class="major-stat-sub num" id="majorStatLivingRef">총생활비 0원 기준</div>
+            </div>
+            <div class="major-stat" id="majorStatRatioBox">
+              <div class="major-stat-label">
+                <span>생활비 대비 비율</span>
+              </div>
+              <div class="major-stat-value num" id="majorStatRatio">0.0%</div>
+              <div class="major-ratio-bar">
+                <div class="major-ratio-fill" id="majorRatioFill" style="width:0%"></div>
+              </div>
+            </div>
+            <div class="major-stat" id="majorStatOtherBox">
+              <div class="major-stat-label">
+                <span>그 외 생활비</span>
+              </div>
+              <div class="major-stat-value num" id="majorStatOther">0원</div>
+              <div class="major-stat-sub" id="majorStatOtherSub">총생활비 - 주요 지출</div>
+            </div>
+          </div>
+
+          <!-- 생활비 초과 경고 배너 -->
+          <div class="major-warning-banner hidden" id="majorWarningBanner" role="alert">
+            <span>⚠</span>
+            <span id="majorWarningText">주요 지출 합계가 월별 생활비 총액을 초과했습니다.</span>
+          </div>
+
+          <!-- 접기/펼치기 주요 지출 목록 -->
+          <div id="majorExpenseListContainer"></div>
+        </div>
+      </div>
+
+      <!-- 사용자별 월별 재무 현황 비교 테이블 -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">사용자별 월별 재무 현황 비교</div>
+            <div class="card-subtitle">두 사람의 월급, 생활비, 잔여 금액, 저축, 투자, 미배분 금액을 한눈에 비교합니다.</div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>구분</th>
+                <th id="compHeadA">사용자 A</th>
+                <th id="compHeadB">사용자 B</th>
+                <th>합계 (A+B)</th>
+                <th>수입 대비 비중</th>
+              </tr>
+            </thead>
+            <tbody id="comparisonTableBody" class="num"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 탭 2: 월별 추이 분석 -->
+    <section id="tab-trends" class="tab-panel">
+      <div class="section-top-bar">
+        <div class="section-title-group">
+          <h2 id="trendsHeading">2026년 월별 추이 분석</h2>
+          <p>누적된 월별 수입, 생활비, 저축, 투자 및 합계 흐름을 막대그래프와 꺾은선그래프로 확인합니다.</p>
+        </div>
+        <div class="action-group">
+          <div class="segmented" id="trendScopeFilter" role="group" aria-label="사용자 필터">
+            <button type="button" class="seg-btn active" data-scope="total">합산 (A+B)</button>
+            <button type="button" class="seg-btn" data-scope="A" id="trendFilterLabelA">사용자 A</button>
+            <button type="button" class="seg-btn" data-scope="B" id="trendFilterLabelB">사용자 B</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="charts-stack">
+        <div class="charts-grid-2">
+          <!-- 차트 1: 월별 총수입·총생활비 및 잔여 금액 -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">월별 총수입 · 총생활비 · 잔여 금액 추이</div>
+                <div class="card-subtitle">수입과 생활비(막대) 및 잔여 금액(꺾은선)의 월별 변화를 비교합니다.</div>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="chart-legend">
+                <span class="chart-legend-item"><span class="legend-swatch" style="background:#1b365d"></span>총수입</span>
+                <span class="chart-legend-item"><span class="legend-swatch" style="background:#94a3b8"></span>총생활비</span>
+                <span class="chart-legend-item"><span class="legend-line" style="background:#059669"></span>잔여 금액</span>
+              </div>
+              <div class="chart-box" id="chartIncomeLiving"></div>
+            </div>
+          </div>
+
+          <!-- 차트 2: 월별 저축·투자 및 합계 -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">월별 저축 · 투자 및 합계 추이</div>
+                <div class="card-subtitle">저축과 투자(막대) 및 저축+투자 합계(꺾은선)의 월별 흐름을 확인합니다.</div>
+              </div>
+              <div class="segmented" id="saveInvestBarMode">
+                <button type="button" class="seg-btn active" data-mode="grouped">병렬</button>
+                <button type="button" class="seg-btn" data-mode="stacked">누적</button>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="chart-legend">
+                <span class="chart-legend-item"><span class="legend-swatch" style="background:#10b981"></span>저축</span>
+                <span class="chart-legend-item"><span class="legend-swatch" style="background:#2563eb"></span>투자</span>
+                <span class="chart-legend-item"><span class="legend-line" style="background:#0f2544"></span>저축+투자 합계</span>
+              </div>
+              <div class="chart-box" id="chartSaveInvest"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 차트 3: 항목별 월별 세부 추이 -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title" id="singleTrendTitle">항목별 월별 세부 추이</div>
+              <div class="card-subtitle">원하는 항목을 선택해 꺾은선그래프 또는 막대그래프로 자세히 분석합니다.</div>
+            </div>
+            <div class="action-group">
+              <div class="segmented" id="singleMetricSelector">
+                <button type="button" class="seg-btn active" data-metric="income">총수입</button>
+                <button type="button" class="seg-btn" data-metric="living">총생활비</button>
+                <button type="button" class="seg-btn" data-metric="savings">저축</button>
+                <button type="button" class="seg-btn" data-metric="investment">투자</button>
+                <button type="button" class="seg-btn" data-metric="saveInvest">저축+투자 합계</button>
+              </div>
+              <div class="segmented" id="singleChartType">
+                <button type="button" class="seg-btn active" data-type="line">꺾은선</button>
+                <button type="button" class="seg-btn" data-type="bar">막대</button>
+              </div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="chart-legend" id="singleTrendLegend"></div>
+            <div class="chart-box" id="chartSingleMetric"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 탭 3: 연간 요약 -->
+    <section id="tab-annual" class="tab-panel">
+      <div class="section-top-bar">
+        <div class="section-title-group">
+          <h2 id="annualHeading">2026년 연간 재무 요약</h2>
+          <p id="annualSubtitle">선택한 연도에 입력된 월별 데이터를 기준으로 자동 집계됩니다.</p>
+        </div>
+        <div class="action-group">
+          <div class="segmented" id="annualScopeFilter" role="group" aria-label="연간 집계 대상">
+            <button type="button" class="seg-btn active" data-scope="total">합산 (A+B)</button>
+            <button type="button" class="seg-btn" data-scope="A" id="annualFilterLabelA">사용자 A</button>
+            <button type="button" class="seg-btn" data-scope="B" id="annualFilterLabelB">사용자 B</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 연간 8개 KPI 카드 -->
+      <div class="kpi-grid-4">
+        <div class="kpi-card accent-navy">
+          <div class="kpi-header">
+            <span class="kpi-label">연간 총수입</span>
+            <span class="kpi-badge" id="annMonthCountBadge">0개월 입력</span>
+          </div>
+          <div class="kpi-value num" id="annTotalIncome">0원</div>
+          <div class="kpi-sub"><span id="annAvgIncome">월평균 0원</span></div>
+        </div>
+
+        <div class="kpi-card accent-slate">
+          <div class="kpi-header">
+            <span class="kpi-label">연간 총생활비</span>
+            <span class="kpi-badge" id="annLivingPct">0.0%</span>
+          </div>
+          <div class="kpi-value num" id="annTotalLiving">0원</div>
+          <div class="kpi-sub"><span>월평균 생활비 <strong class="num" id="annAvgLiving">0원</strong></span></div>
+        </div>
+
+        <div class="kpi-card accent-green">
+          <div class="kpi-header">
+            <span class="kpi-label">연간 총저축</span>
+            <span class="kpi-badge green" id="annSavingsPct">0.0%</span>
+          </div>
+          <div class="kpi-value num" id="annTotalSavings">0원</div>
+          <div class="kpi-sub"><span id="annAvgSavings">월평균 0원</span></div>
+        </div>
+
+        <div class="kpi-card accent-blue">
+          <div class="kpi-header">
+            <span class="kpi-label">연간 총투자</span>
+            <span class="kpi-badge blue" id="annInvestPct">0.0%</span>
+          </div>
+          <div class="kpi-value num" id="annTotalInvestment">0원</div>
+          <div class="kpi-sub"><span id="annAvgInvestment">월평균 0원</span></div>
+        </div>
+
+        <div class="kpi-card accent-teal">
+          <div class="kpi-header">
+            <span class="kpi-label">연간 저축·투자 합계</span>
+            <span class="kpi-badge green">자산 축적</span>
+          </div>
+          <div class="kpi-value num" id="annTotalSaveInvest">0원</div>
+          <div class="kpi-sub"><span>저축 + 투자 누적액</span></div>
+        </div>
+
+        <div class="kpi-card accent-slate">
+          <div class="kpi-header">
+            <span class="kpi-label">월평균 생활비</span>
+            <span class="kpi-badge" id="annAvgLivingNote">0개월 기준</span>
+          </div>
+          <div class="kpi-value num" id="annAvgLivingBig">0원</div>
+          <div class="kpi-sub"><span>데이터가 있는 월 기준 평균</span></div>
+        </div>
+
+        <div class="kpi-card accent-blue">
+          <div class="kpi-header">
+            <span class="kpi-label">월평균 저축·투자 금액</span>
+            <span class="kpi-badge blue" id="annAvgSINote">0개월 기준</span>
+          </div>
+          <div class="kpi-value num" id="annAvgSaveInvestBig">0원</div>
+          <div class="kpi-sub"><span>월평균 자산 배분액</span></div>
+        </div>
+
+        <div class="kpi-card accent-green">
+          <div class="kpi-header">
+            <span class="kpi-label">연간 저축 및 투자율</span>
+            <span class="kpi-badge green">목표 지표</span>
+          </div>
+          <div class="kpi-value num" id="annSaveInvestRate">0.0%</div>
+          <div class="kpi-sub"><span>(저축 + 투자) ÷ 총수입 × 100</span></div>
+        </div>
+      </div>
+
+      <!-- 연간 1~12월 상세 내역 테이블 -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title" id="annualTableTitle">2026년 월별 상세 내역</div>
+            <div class="card-subtitle">월 행의 수정 버튼을 클릭하면 해당 월로 이동해 바로 편집할 수 있습니다.</div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>월</th>
+                <th>총수입</th>
+                <th>총생활비</th>
+                <th>잔여 금액</th>
+                <th>저축</th>
+                <th>투자</th>
+                <th>저축+투자 합계</th>
+                <th>미배분 금액</th>
+                <th>저축·투자율</th>
+                <th style="text-align:center;">관리</th>
+              </tr>
+            </thead>
+            <tbody id="annualTableBody" class="num"></tbody>
+            <tfoot id="annualTableFoot" class="num"></tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 탭 4: 설정 및 백업 -->
+    <section id="tab-settings" class="tab-panel">
+      <div class="section-top-bar">
+        <div class="section-title-group">
+          <h2>설정 및 데이터 관리</h2>
+          <p>사용자 이름을 변경하고, 로컬 저장 데이터를 JSON 파일로 백업하거나 복원할 수 있습니다.</p>
+        </div>
+      </div>
+
+      <div class="settings-grid">
+        <!-- 사용자 이름 설정 -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">사용자 이름 설정</div>
+              <div class="card-subtitle">설정한 이름은 대시보드, 차트, 연간 요약에 즉시 반영됩니다.</div>
+            </div>
+          </div>
+          <div class="card-body" style="display:flex; flex-direction:column; gap:14px;">
+            <div class="field">
+              <label for="settingNameA">사용자 A 이름</label>
+              <input type="text" id="settingNameA" class="text-input" maxlength="20" placeholder="예: 민수 / 남편 / 사용자 A" />
+            </div>
+            <div class="field">
+              <label for="settingNameB">사용자 B 이름</label>
+              <input type="text" id="settingNameB" class="text-input" maxlength="20" placeholder="예: 지은 / 아내 / 사용자 B" />
+            </div>
+            <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:4px;">
+              <button type="button" class="btn" id="btnResetNames">기본값 복원</button>
+              <button type="button" class="btn btn-primary" id="btnSaveNames">이름 저장</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- JSON 백업 및 복원 -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">JSON 백업 및 복원</div>
+              <div class="card-subtitle">모든 데이터는 브라우저 localStorage에 저장되며, 파일로 안전하게 보관할 수 있습니다.</div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="backup-actions">
+              <div class="backup-box">
+                <div>
+                  <h4>데이터 내보내기 (JSON)</h4>
+                  <p>현재 저장된 모든 연도·월 데이터와 사용자 이름을 JSON 파일로 다운로드합니다.</p>
+                </div>
+                <button type="button" class="btn btn-primary" id="btnExportJson">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  JSON 내보내기
+                </button>
+              </div>
+
+              <div class="backup-box">
+                <div>
+                  <h4>데이터 가져오기 (JSON)</h4>
+                  <p>백업한 JSON 파일을 불러와 데이터를 복원합니다. (기존 데이터 덮어쓰기)</p>
+                </div>
+                <div>
+                  <input type="file" id="importFileInput" accept=".json,application/json" style="display:none;" />
+                  <button type="button" class="btn btn-blue" id="btnImportJson">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    JSON 가져오기
+                  </button>
+                </div>
+              </div>
+
+              <div class="backup-box">
+                <div>
+                  <h4>샘플 데이터 · 전체 초기화</h4>
+                  <p>기능 테스트용 예시 데이터를 불러오거나 저장된 모든 데이터를 삭제합니다.</p>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <button type="button" class="btn" id="btnLoadSample">예시 데이터 불러오기</button>
+                  <button type="button" class="btn btn-danger-ghost" id="btnClearAll">전체 초기화</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 저장된 월별 데이터 목록 -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">저장된 월별 데이터 목록</div>
+            <div class="card-subtitle" id="savedCountSubtitle">현재 저장된 월별 기록을 확인하고 수정하거나 삭제할 수 있습니다.</div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>연월</th>
+                <th>총수입</th>
+                <th>총생활비</th>
+                <th>저축+투자 합계</th>
+                <th>미배분 금액</th>
+                <th style="text-align:center;">관리</th>
+              </tr>
+            </thead>
+            <tbody id="savedMonthsBody" class="num"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 차트 플로팅 툴팁 -->
+  <div class="chart-tooltip" id="chartTooltip" role="tooltip"></div>
+
+  <!-- 주요 지출 추가·수정 모달 -->
+  <div class="modal-backdrop" id="majorExpenseModal" role="dialog" aria-modal="true" aria-labelledby="majorModalTitle">
+    <div class="modal-dialog modal-form">
+      <div class="modal-header" id="majorModalTitle">주요 지출 추가</div>
+      <div class="modal-body">
+        <form id="majorExpenseForm" class="form-stack" novalidate>
+          <input type="hidden" id="majorEditId" value="" />
+          <input type="hidden" id="majorEditOrigYear" value="" />
+          <input type="hidden" id="majorEditOrigMonth" value="" />
+
+          <div class="form-row-2">
+            <div class="field">
+              <label for="majorDateInput">지출 날짜</label>
+              <input type="date" id="majorDateInput" class="text-input" required />
+            </div>
+            <div class="field">
+              <label>사용자</label>
+              <div class="pill-choice-2" id="majorUserChoices">
+                <button type="button" class="choice-btn active" data-val="A" id="majorModalUserA">사용자 A</button>
+                <button type="button" class="choice-btn" data-val="B" id="majorModalUserB">사용자 B</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>지출 카테고리</label>
+            <div class="pill-choice-grid" id="majorCategoryChoices">
+              <button type="button" class="choice-btn active" data-val="여행">여행</button>
+              <button type="button" class="choice-btn" data-val="경조사">경조사</button>
+              <button type="button" class="choice-btn" data-val="관리비">관리비</button>
+              <button type="button" class="choice-btn" data-val="의료비">의료비</button>
+              <button type="button" class="choice-btn" data-val="쇼핑">쇼핑</button>
+              <button type="button" class="choice-btn" data-val="기타">기타</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="majorAmountInput">지출 금액</label>
+            <div class="money-input-wrap">
+              <input type="text" inputmode="numeric" autocomplete="off" id="majorAmountInput" class="money-input num" placeholder="0" required />
+              <span class="money-unit">원</span>
+            </div>
+            <span class="field-hint">기본 권장: 30만 원 이상 주요 지출 (30만 원 미만도 자유롭게 등록 가능)</span>
+          </div>
+
+          <div class="field">
+            <label for="majorMemoInput">지출 메모</label>
+            <input type="text" id="majorMemoInput" class="text-input" maxlength="120" placeholder="예: 제주도 항공권 및 숙박, 친척 결혼식 축의금" />
+          </div>
+
+          <div class="modal-preview-box" id="majorModalPreview"></div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn" id="majorModalCancelBtn">취소</button>
+        <button type="button" class="btn btn-primary" id="majorModalSaveBtn">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 커스텀 확인 모달 -->
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header" id="modalTitle">확인</div>
+      <div class="modal-body" id="modalBody">진행하시겠습니까?</div>
+      <div class="modal-footer">
+        <button type="button" class="btn" id="modalCancelBtn">취소</button>
+        <button type="button" class="btn btn-primary" id="modalConfirmBtn">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 토스트 알림 컨테이너 -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- 기능별 분리 스크립트 (GitHub Pages 하위 경로 호환 상대 경로) -->
+  <script defer src="./js/state.js"></script>
+  <script defer src="./js/utils.js"></script>
+  <script defer src="./js/dashboard.js"></script>
+  <script defer src="./js/charts.js"></script>
+  <script defer src="./js/reports.js"></script>
+  <script defer src="./js/main.js"></script>
+</body>
+</html>
